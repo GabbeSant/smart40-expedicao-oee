@@ -1,0 +1,22 @@
+.work/
+.codex-tmp/
+test-results/
+playwright-report/
+chat-reference.html
+node_modules/
+FrontEnd/dist-processing/
+integration/node-red/data/
+integration/node-red/.env
+**/.env
+*.log
+release/
+.vercel/
+
+# Acervo de aula e instruções locais; preservados fora da entrega
+/Frontend DOCS/
+/frontendSKILL.md
+
+# Ambientes locais; mantém os modelos de configuração
+**/.env.*
+!**/.env.example
+!**/.env.*.example
