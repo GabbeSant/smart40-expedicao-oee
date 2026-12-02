@@ -1,4 +1,4 @@
-# SMART 4.0 — Grupo 5 · Processamento de Expedição e OEE
+# SMART 4.0 — Grupo 5 · Processamento de Expedição e OEE.
 
 Para validar na bancada, começar pelo [roteiro de validação](docs/estabilizacao-sprint3/04-ROTEIRO-BANCADA-25-11.md), preparado em 25/11/2026. O [relatório de estabilização](docs/estabilizacao-sprint3/01-RELATORIO-IMPLEMENTACAO.md), os [resultados dos testes](docs/estabilizacao-sprint3/05-RESULTADOS-DOS-TESTES.md) e a [validação pelo Wi-Fi](docs/estabilizacao-sprint3/07-VALIDACAO-WIFI-BANCADA.md) registram o escopo verificado e as pendências de integração.
 
