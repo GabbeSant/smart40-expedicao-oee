@@ -1,0 +1,19 @@
+.git
+.work
+**/node_modules
+**/dist
+**/dist-processing
+**/data
+**/.env
+chat-reference.html
+FrontEnd/docs
+.codex-tmp
+Frontend DOCS
+frontendSKILL.md
+test-results
+playwright-report
+release
+.vercel
+**/.env.*
+!**/.env.example
+!**/.env.*.example
