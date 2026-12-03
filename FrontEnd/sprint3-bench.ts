@@ -48,7 +48,15 @@ export function sprint3Bench(env: Record<string, string>): Plugin {
       const result = await fetch(new URL(path, stockManager), {
         method: "GET", redirect: "error", signal: AbortSignal.timeout(2500), headers,
       });
-      const body: unknown = result.ok ? await result.json().catch(() => null) : null;
+      const text = result.ok ? await result.text() : "";
+      let body: unknown = null;
+      if (text.trim()) {
+        try { body = JSON.parse(text); }
+        catch {
+          // Some manager deployments return the first position as plain text.
+          if (/^\d+$/.test(text.trim())) body = Number(text.trim());
+        }
+      }
       return { code: result.status, body, ok: result.ok };
     } catch { /* Serviço indisponível; não há ocupação presumida. */ }
     return { code: 0, body: null, ok: false };

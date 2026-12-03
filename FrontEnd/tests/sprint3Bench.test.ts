@@ -5,13 +5,24 @@ import type { ViteDevServer } from "vite";
 import { sprint3Bench } from "../sprint3-bench.ts";
 
 /** Serviços HTTP locais e credenciais sintéticas; nenhuma conexão à bancada. */
-async function harness(t: Parameters<Parameters<typeof test>[1]>[0], mode: "ok" | "auth" | "format" | "timeout") {
+async function harness(t: Parameters<Parameters<typeof test>[1]>[0], mode: "ok" | "auth" | "format" | "timeout" | "real") {
   const reads: { path: string; method?: string; auth?: string }[] = [];
   const source = http.createServer((request, response) => {
     reads.push({ path: request.url!, method: request.method, auth: request.headers.authorization });
     if (request.url!.startsWith("/api/blocks")) {
       if (mode === "timeout") return;
       if (mode === "auth" && request.url === "/api/blocks/2") { response.writeHead(401).end(); return; }
+      if (mode === "real" && request.url === "/api/blocks/2") {
+        response.writeHead(200, { "Content-Type": "text/plain" }).end(); return;
+      }
+      if (mode === "real" && request.url === "/api/blocks") {
+        const rows = [
+          { id: 2503, position: 1, color: 0, storageId: 2, productionOrder: "OP1297" },
+          { id: 2504, position: 2, color: 0, storageId: 2, productionOrder: "OP1298" },
+          ...Array.from({ length: 10 }, (_, index) => ({ id: 2510 + index, position: index + 1, color: 0, storageId: 1 })),
+        ];
+        response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(rows)); return;
+      }
       const payload = mode === "format" ? { surprise: true } : request.url === "/api/blocks/2" ? { position: 4 } :
         { complete: true, items: [{ storageId: 2, position: 1 }, { storageId: 1, position: 5 }] };
       response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify(payload));
@@ -53,6 +64,18 @@ test("ponte de bancada só consulta por GET, mantém senha no servidor e limita 
   assert.equal(stock.length, 2);
   assert.ok(stock.every(row => row.auth === `Basic ${Buffer.from("fixture-user:fixture-password").toString("base64")}`));
   assert.ok(reads.filter(row => row.path.startsWith("/context")).every(row => row.auth === undefined));
+});
+
+test("real manager format: text/plain empty does not invent a free slot and keeps order ids", async t => {
+  const { url, reads } = await harness(t, "real");
+  const response = await fetch(url);
+  const data = await response.json();
+  assert.equal(data.magazine.status, "available");
+  assert.equal(data.magazine.firstFree, null);
+  assert.equal(data.magazine.registered.complete, false);
+  assert.deepEqual(data.magazine.registered.positions, [true, true, ...Array(10).fill(null)]);
+  assert.deepEqual(data.magazine.registered.productionOrders, ["OP1297", "OP1298", ...Array(10).fill(null)]);
+  assert.ok(reads.filter(row => row.path.startsWith("/api/blocks")).every(row => row.method === "GET"));
 });
 
 for (const [mode, expected] of [["auth", "unauthorized"], ["format", "unknown-format"], ["timeout", "unavailable"]] as const) {

@@ -168,14 +168,15 @@ export function Dashboard({ standalone = false, onReset }: { standalone?: boolea
                 const registration = registryCurrent ? registered.positions[id - 1] : null;
                 const comparison = comparableSlots[id - 1];
                 return <li key={id} className={`s3-slot ${state === true ? "s3-occupied" : state === false ? "s3-free" : ""}${active ? " s3-actuator" : ""}`}>
-                  <strong>{String(id).padStart(2, "0")}</strong><small>{state === true ? "Ocupada" : state === false ? "Livre" : "N/D"}</small>{active && <small>Atuador</small>}
+                  <strong>{String(id).padStart(2, "0")}</strong><small>Sensor: {state === true ? "ocupada" : state === false ? "livre" : "N/D"}</small>{active && <small>Atuador</small>}
                   {registration !== null && <small>Gestor: {registration ? "ocupada" : "livre"}</small>}
+                  {registryCurrent && registered.productionOrders[id - 1] && <small>{registered.productionOrders[id - 1]}</small>}
                   {comparison === "differs" && <small className="s3-difference">Divergência</small>}
                 </li>;
               })}</ol>
             </div>)}
             <p className="s3-caption">{view.magazine ? `${free} livres · ${occupied} ocupadas · ${12 - free - occupied} sem leitura` : "12 vagas sem leitura individual"}</p>
-            {registryCurrent && <p className="s3-caption">Registro do gestor {registered.complete ? "completo" : "parcial"} · {comparableSlots.filter(slot => slot === "matches").length} coincidem · {comparableSlots.filter(slot => slot === "differs").length} divergem · {time.format(new Date(registered.observedAt))}</p>}
+            {registryCurrent && <p className="s3-caption">Sensores: ocupação física · Gestor: registro {registered.complete ? "completo" : "parcial"}; posições ausentes permanecem desconhecidas · {comparableSlots.filter(slot => slot === "matches").length} coincidem · {comparableSlots.filter(slot => slot === "differs").length} divergem · {time.format(new Date(registered.observedAt))}</p>}
             {registered && !registryCurrent && <p className="s3-warning">Registro do gestor vencido.</p>}
           </section>
 

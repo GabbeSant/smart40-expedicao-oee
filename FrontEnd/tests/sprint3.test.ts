@@ -108,6 +108,19 @@ test("inventário parcial confirma registros presentes; lista completa permite c
   assert.equal(session.view().registered?.positions[3], true);
 });
 
+test("real manager rows keep absent positions unknown and map production orders", () => {
+  const registered = readRegisteredBlocks([
+    { id: 2503, position: 1, color: 0, storageId: 2, productionOrder: "OP1297" },
+    { id: 2504, position: 2, color: 0, storageId: 2, productionOrder: "OP1298" },
+  ], stamp(10));
+  assert.equal(registered?.complete, false);
+  assert.deepEqual(registered?.positions, [true, true, ...Array(10).fill(null)]);
+  assert.deepEqual(registered?.productionOrders, ["OP1297", "OP1298", ...Array(10).fill(null)]);
+  assert.equal(reconcileSlot(null, registered?.positions[0] ?? null), "unknown");
+  assert.equal(readRegisteredBlocks([], stamp(10))?.positions.every(position => position === null), true);
+  assert.equal(readRegisteredBlocks({ complete: true, items: [] }, stamp(10))?.positions.every(position => position === false), true);
+});
+
 function counterFrame(seq: number, offset: number, good: number, bad: number, planned: number | null, operating: number | null, epoch = "turno-A") {
   return { ...frame([], { amostraAcumulada: { epoch, seq, timestamp: stamp(offset), quality: "GOOD",
     totalProduced: good + bad, approved: good, rejected: bad, plannedSeconds: planned, operatingSeconds: operating } }), timestamp: stamp(offset) };
