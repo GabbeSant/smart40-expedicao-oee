@@ -1,5 +1,5 @@
 /** Gera o mesmo fluxo usado nos testes e no Node-RED instalado. Não contém tags/DBs do CLP. */
-export function createFlows({ cloud = false } = {}) {
+export function createFlows({ cloud = false, edge = false } = {}) {
   const tab = 'expedition-flow';
   const node = (id, type, name, x, y, wires, extra = {}) => ({ id, z: tab, type, name, x, y, wires, ...extra });
   const fn = (id, name, x, y, wires, func, extra = {}) => node(id, 'function', name, x, y, wires, { func, outputs: wires.length, ...extra });
@@ -23,11 +23,12 @@ try {
 } catch(e) { return [null,{payload:{status:'rejected',reason:e.message}}]; }`),
     node('clock', 'inject', 'Atualizar PPM e estado a cada segundo', 180, 320, [['metrics']],
       { props: [], repeat: '1', once: true, onceDelay: '0.5' }),
-    fn('metrics', 'Snapshot para o Grupo 1', 740, 280, [['local-metrics-out', 'cloud-metrics-out', 'websocket-out']],
+    fn('metrics', 'Snapshot para o Grupo 1', 740, 280, [['local-metrics-out', 'cloud-metrics-out', 'websocket-out', 'edge-websocket-out']],
       `const rt = global.get('expedition'); return {topic:rt.topic+'/metrics',payload:JSON.stringify({type:'expedition.metrics',data:rt.processor.snapshot()})};`),
     node('local-metrics-out', 'mqtt out', 'Resultados MQTT locais', 1080, 220, [],
       { broker: 'local-broker', topic: '', qos: '1', retain: 'true' }),
     node('websocket-out', 'websocket out', 'App Shell: /ws/expedition', 1080, 340, [], { server: 'shell-websocket', client: '' }),
+    node('edge-websocket-out', 'websocket out', 'Gateway Smart 4.0: /edge', 1080, 480, [], { server: '', client: 'edge-websocket-client', d: !edge }),
     fn('raw-telemetry', 'Eventos para processamento no Shell', 740, 400, [['raw-websocket-out']],
       `if(!msg.publishTelemetry) return null; return {payload:JSON.stringify(msg.payload)};`),
     node('raw-websocket-out', 'websocket out', 'App Shell: /ws/telemetry', 1080, 400, [], { server: 'telemetry-websocket', client: '' }),
@@ -55,6 +56,7 @@ try {
       servername: '${MQTT_CLOUD_HOST}', verifyservercert: true, alpnprotocol: '' }] : []),
     { id: 'shell-websocket', type: 'websocket-listener', path: '/ws/expedition', wholemsg: 'false' },
     { id: 'telemetry-websocket', type: 'websocket-listener', path: '/ws/telemetry', wholemsg: 'false' },
+    { id: 'edge-websocket-client', type: 'websocket-client', path: '${EDGE_WS_URL}', wholemsg: 'false', d: !edge },
     node('cloud-status', 'status', 'Conexão nuvem', 170, 700, [['cloud-connection']], { scope: ['cloud-metrics-out'], d: !cloud }),
     fn('cloud-connection', 'Estado da nuvem', 470, 700, [],
       `global.get('expedition').cloudConnection=msg.status && msg.status.fill==='green' ? 'CONNECTED' : 'DISCONNECTED'; return null;`, { d: !cloud }),

@@ -30,9 +30,10 @@ const runtime = createRuntime(env, data);
 if (env.BROKER_URL) runtime.wssBridge = createBrokerBridge({ url: env.BROKER_URL, token: env.TOKEN_AGENTE,
   storage: fileStorage(path.join(data, 'wss-outbox.json')) });
 env.MQTT_TELEMETRY_TOPIC = `${runtime.topic}/telemetry`;
+const edge = Boolean(env.EDGE_WS_URL);
 const flowFile = path.join(data, 'flows.json');
 // A configuração declarativa é a fonte; exportações do editor não substituem silenciosamente o fluxo.
-fs.writeFileSync(flowFile, JSON.stringify(createFlows({ cloud }), null, 2));
+fs.writeFileSync(flowFile, JSON.stringify(createFlows({ cloud, edge }), null, 2));
 // Apenas referências ao ambiente; nenhuma senha é escrita no fluxo ou no disco.
 fs.writeFileSync(path.join(data, 'flows_cred.json'), JSON.stringify(cloud ? {
   'cloud-broker': { user: '${MQTT_CLOUD_USERNAME}', password: '${MQTT_CLOUD_PASSWORD}' },

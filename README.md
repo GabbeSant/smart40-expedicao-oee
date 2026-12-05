@@ -139,6 +139,8 @@ A automação conecta sua leitura ao Link In **“Entrada da automação: JSON v
 
 Para o broker **WebSocket** do Caminho A, configure `BROKER_URL` e `TOKEN_AGENTE` no ambiente do Node-RED. Isso é diferente de `MQTT_CLOUD_HOST`. A ponte de saída usa WSS com token, reconexão, heartbeat e fila pendente em disco; não executa comandos recebidos. O Shell continua com uma única conexão e usa `dispatchSmart40Telemetry` para separar eventos G5 dos snapshots dos demais módulos. Não mantenha o agente do Grupo 1 e esta ponte com o mesmo token de agente; a escolha do publicador pertence à integração da turma. O teste usa uma instância local autenticada, não a URL ilustrativa dos PDFs.
 
+Para a gateway Smart 4.0 no teste de bancada, o fluxo também tem um nó **WebSocket out** cliente, desativado por padrão. No `.env` local de `integration/node-red`, configure `EDGE_WS_URL` como `ws://IP_CONFIRMADO:8090/edge?token=TOKEN_RECEBIDO`; o nó é ativado ao iniciar o runtime. O IP deve ser preenchido no dia do teste. Como o `.env` é ignorado pelo Git, mantenha o token somente nesse arquivo local e não o copie para `.env.example`, fluxos exportados ou documentação versionada.
+
 ## Entrega e publicação
 
 [ENTREGA-SPRINT2.md](ENTREGA-SPRINT2.md) preserva as regras da biblioteca anterior. O workflow de CI executa testes, lint, integração, builds e navegador. `vercel.json` prepara a hospedagem estática da biblioteca e da Sprint 3, com CORS público para os assets sem credenciais e revalidação de cache. `.vercelignore` exclui arquivos de trabalho e ambientes locais. Node-RED, gestor e MQTT são processos separados dessa hospedagem.
